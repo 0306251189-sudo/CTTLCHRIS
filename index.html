@@ -27,6 +27,27 @@
       position: relative;
     }
 
+    /* Nền chữ TrLy & ThLong ẩn hiện liên tục */
+    #bgNamesLayer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-name {
+      position: absolute;
+      font-family: 'Dancing Script', cursive;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.72);
+      text-shadow: 0 2px 10px rgba(184, 29, 101, 0.14);
+      user-select: none;
+      white-space: nowrap;
+      animation: namePulse var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    /* Canvas tuyết rơi và mưa trái tim 💗 */
     #effectCanvas {
       position: fixed;
       inset: 0;
@@ -421,6 +442,17 @@
       background: #e91e63;
     }
 
+    @keyframes namePulse {
+      0%, 100% {
+        opacity: 0.08;
+        transform: translateY(6px) rotate(var(--rot, 0deg)) scale(0.96);
+      }
+      50% {
+        opacity: var(--peak, 0.45);
+        transform: translateY(-6px) rotate(var(--rot, 0deg)) scale(1.04);
+      }
+    }
+
     @keyframes floatGift {
       0%, 100% { transform: translateY(0) rotate(0deg); }
       50% { transform: translateY(-10px) rotate(1.5deg); }
@@ -453,6 +485,7 @@
   </style>
 </head>
 <body>
+  <div id="bgNamesLayer" aria-hidden="true"></div>
   <canvas id="effectCanvas"></canvas>
 
   <button id="musicBtn" class="music-btn" style="display: none;">
@@ -548,11 +581,44 @@
   </main>
 
   <script>
+    // ====== 0. NỀN CHỮ TrLy & ThLong ẨN HIỆN LIÊN TỤC ======
+    const bgNamesLayer = document.getElementById('bgNamesLayer');
+    const labels = ['TrLy', 'ThLong'];
+    const rows = 9;
+    const cols = 4;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const el = document.createElement('span');
+        el.className = 'bg-name';
+        el.textContent = labels[(r + c) % labels.length];
+
+        const top = (r / rows) * 100 + (Math.random() * 6 - 3);
+        const left = (c / cols) * 100 + (r % 2 === 0 ? 2 : 12) + (Math.random() * 6 - 3);
+        const size = 1.15 + Math.random() * 0.9;
+        const rot = (Math.random() * 24 - 12).toFixed(1) + 'deg';
+        const dur = (3.4 + Math.random() * 3.2).toFixed(2) + 's';
+        const delay = (-Math.random() * 5).toFixed(2) + 's';
+        const peak = (0.28 + Math.random() * 0.28).toFixed(2);
+
+        el.style.top = `${top}%`;
+        el.style.left = `${left}%`;
+        el.style.fontSize = `${size}rem`;
+        el.style.setProperty('--rot', rot);
+        el.style.setProperty('--dur', dur);
+        el.style.setProperty('--delay', delay);
+        el.style.setProperty('--peak', peak);
+
+        bgNamesLayer.appendChild(el);
+      }
+    }
+
+    // ====== 1. TUYẾT RƠI & MƯA TRÁI TIM 💗 TỪ TRÊN XUỐNG ======
     const canvas = document.getElementById('effectCanvas');
     const ctx = canvas.getContext('2d');
     let width, height;
     const snowflakes = [];
-    const hearts = [];
+    const fallingHearts = [];
 
     function resizeCanvas() {
       width = canvas.width = window.innerWidth;
@@ -572,38 +638,19 @@
       });
     }
 
-    function burstHearts(x, y, count = 20) {
-      const colors = ['#ff4d94', '#ff85b8', '#ff1a75', '#ffd6e7', '#ffffff'];
+    function rainHearts(count = 26) {
       for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4.5 + 1.5;
-        hearts.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2.5,
-          size: Math.random() * 10 + 10,
+        fallingHearts.push({
+          x: Math.random() * width,
+          y: -24 - Math.random() * 220,
+          vy: Math.random() * 2.8 + 2.2,
+          swayAmp: Math.random() * 1.2 + 0.5,
+          swayPhase: Math.random() * Math.PI * 2,
+          size: Math.random() * 12 + 16,
           alpha: 1,
-          color: colors[Math.floor(Math.random() * colors.length)]
+          rot: (Math.random() * 28 - 14) * (Math.PI / 180)
         });
       }
-    }
-
-    function drawHeart(x, y, size, color, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      const topCurveHeight = size * 0.3;
-      ctx.moveTo(0, topCurveHeight);
-      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
-      ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.15, 0, size);
-      ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.15, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
-      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
     }
 
     function animate() {
@@ -625,20 +672,36 @@
         if (f.x < 0) f.x = width;
       });
 
-      for (let i = hearts.length - 1; i >= 0; i--) {
-        const h = hearts[i];
-        drawHeart(h.x, h.y, h.size, h.color, h.alpha);
-        h.x += h.vx;
+      for (let i = fallingHearts.length - 1; i >= 0; i--) {
+        const h = fallingHearts[i];
+        h.swayPhase += 0.06;
+        h.x += Math.sin(h.swayPhase) * h.swayAmp;
         h.y += h.vy;
-        h.vy += 0.08;
-        h.alpha -= 0.015;
-        if (h.alpha <= 0) hearts.splice(i, 1);
+
+        if (h.y > height - 110) {
+          h.alpha -= 0.03;
+        }
+
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot);
+        ctx.globalAlpha = Math.max(0, h.alpha);
+        ctx.font = `${h.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💗', 0, 0);
+        ctx.restore();
+
+        if (h.y > height + 30 || h.alpha <= 0) {
+          fallingHearts.splice(i, 1);
+        }
       }
 
       requestAnimationFrame(animate);
     }
     animate();
 
+    // ====== 2. NHẠC HỘP NHẠC JINGLE BELLS ======
     let audioCtx = null;
     let isPlaying = false;
     let musicTimer = null;
@@ -710,6 +773,7 @@
       else startMusic();
     });
 
+    // ====== 3. TƯƠNG TÁC HỘP QUÀ & CHUYỂN TRANG ======
     const giftBox = document.getElementById('giftBox');
     const giftLid = document.getElementById('giftLid');
     const introScreen = document.getElementById('intro-screen');
@@ -726,7 +790,7 @@
     giftBox.addEventListener('click', () => {
       giftLid.style.transform = 'translateY(-45px) rotate(-18deg)';
       giftLid.style.opacity = '0';
-      burstHearts(width / 2, height / 2, 32);
+      rainHearts(30);
       startMusic();
 
       setTimeout(() => {
@@ -736,13 +800,12 @@
       }, 450);
     });
 
-    nextPageBtn.addEventListener('click', (e) => {
+    nextPageBtn.addEventListener('click', () => {
       page1.classList.remove('active');
       page2.classList.add('active');
       dot1.classList.remove('active');
       dot2.classList.add('active');
-      const rect = e.target.getBoundingClientRect();
-      burstHearts(rect.left + rect.width / 2, rect.top, 18);
+      rainHearts(20);
     });
 
     prevPageBtn.addEventListener('click', () => {
@@ -752,15 +815,8 @@
       dot1.classList.add('active');
     });
 
-    loveBtn.addEventListener('click', (e) => {
-      const rect = e.target.getBoundingClientRect();
-      burstHearts(rect.left + rect.width / 2, rect.top, 26);
-    });
-
-    loveBtn2.addEventListener('click', (e) => {
-      const rect = e.target.getBoundingClientRect();
-      burstHearts(rect.left + rect.width / 2, rect.top, 26);
-    });
+    loveBtn.addEventListener('click', () => rainHearts(28));
+    loveBtn2.addEventListener('click', () => rainHearts(28));
   </script>
 </body>
 </html>
