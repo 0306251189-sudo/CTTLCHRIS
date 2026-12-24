@@ -701,52 +701,87 @@
     }
     animate();
 
-    // ====== 2. NHẠC HỘP NHẠC JINGLE BELLS ======
+        // ====== 2. NHẠC HỘP NHẠC JINGLE BELLS (THANH & NHẸ NHÀNG) ======
     let audioCtx = null;
+    let masterGain = null;
     let isPlaying = false;
     let musicTimer = null;
 
     const melody = [
-      [659.25, 0.28], [659.25, 0.28], [659.25, 0.56],
-      [659.25, 0.28], [659.25, 0.28], [659.25, 0.56],
-      [659.25, 0.28], [783.99, 0.28], [523.25, 0.42], [587.33, 0.14], [659.25, 0.84],
-      [698.46, 0.28], [698.46, 0.28], [698.46, 0.42], [698.46, 0.14],
-      [698.46, 0.28], [659.25, 0.28], [659.25, 0.28], [659.25, 0.14], [659.25, 0.14],
-      [659.25, 0.28], [587.33, 0.28], [587.33, 0.28], [659.25, 0.28], [587.33, 0.56], [783.99, 0.56]
+      [659.25, 0.33], [659.25, 0.33], [659.25, 0.66],
+      [659.25, 0.33], [659.25, 0.33], [659.25, 0.66],
+      [659.25, 0.33], [783.99, 0.33], [523.25, 0.48], [587.33, 0.18], [659.25, 0.96],
+      [698.46, 0.33], [698.46, 0.33], [698.46, 0.48], [698.46, 0.18],
+      [698.46, 0.33], [659.25, 0.33], [659.25, 0.33], [659.25, 0.18], [659.25, 0.18],
+      [659.25, 0.33], [587.33, 0.33], [587.33, 0.33], [659.25, 0.33], [587.33, 0.66], [783.99, 0.68]
     ];
 
+    function ensureAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2400, audioCtx.currentTime);
+        filter.Q.setValueAtTime(0.7, audioCtx.currentTime);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.75, audioCtx.currentTime);
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        audioCtx._musicFilter = filter;
+      }
+    }
+
     function playNote(freq, startTime, duration) {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, startTime);
+      const target = audioCtx._musicFilter;
 
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      // Lớp 1: tiếng chuông chính mềm mại
+      const oscMain = audioCtx.createOscillator();
+      const gainMain = audioCtx.createGain();
+      oscMain.type = 'sine';
+      oscMain.frequency.setValueAtTime(freq, startTime);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + duration + 0.02);
+      gainMain.gain.setValueAtTime(0.0001, startTime);
+      gainMain.gain.linearRampToValueAtTime(0.085, startTime + 0.025);
+      gainMain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration * 1.45);
+
+      oscMain.connect(gainMain);
+      gainMain.connect(target);
+      oscMain.start(startTime);
+      oscMain.stop(startTime + duration * 1.5);
+
+      // Lớp 2: độ thanh nhẹ quãng 8 (rất nhỏ để không chói)
+      const oscOvertone = audioCtx.createOscillator();
+      const gainOvertone = audioCtx.createGain();
+      oscOvertone.type = 'triangle';
+      oscOvertone.frequency.setValueAtTime(freq * 2, startTime);
+
+      gainOvertone.gain.setValueAtTime(0.0001, startTime);
+      gainOvertone.gain.linearRampToValueAtTime(0.014, startTime + 0.015);
+      gainOvertone.gain.exponentialRampToValueAtTime(0.0004, startTime + duration * 0.65);
+
+      oscOvertone.connect(gainOvertone);
+      gainOvertone.connect(target);
+      oscOvertone.start(startTime);
+      oscOvertone.stop(startTime + duration * 0.7);
     }
 
     function startMusic() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      ensureAudioGraph();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       isPlaying = true;
       updateMusicButton();
 
       const loop = () => {
         if (!isPlaying) return;
-        let t = audioCtx.currentTime + 0.05;
+        let t = audioCtx.currentTime + 0.08;
         let total = 0;
         melody.forEach(([freq, dur]) => {
           playNote(freq, t, dur);
-          t += dur + 0.03;
-          total += dur + 0.03;
+          const step = dur + 0.08;
+          t += step;
+          total += step;
         });
         musicTimer = setTimeout(loop, total * 1000);
       };
@@ -772,6 +807,7 @@
       if (isPlaying) stopMusic();
       else startMusic();
     });
+
 
     // ====== 3. TƯƠNG TÁC HỘP QUÀ & CHUYỂN TRANG ======
     const giftBox = document.getElementById('giftBox');
