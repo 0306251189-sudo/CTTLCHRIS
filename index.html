@@ -27,22 +27,21 @@
       position: relative;
     }
 
-    /* Nền chữ TrLy & ThLong ẩn hiện liên tục */
+    /* Nền chữ TrLy & ThLong ẩn hiện liên tục (màu đậm rõ hơn) */
     #bgNamesLayer {
       position: fixed;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
     }
 
     .bg-name {
       position: absolute;
       font-family: 'Dancing Script', cursive;
       font-weight: 700;
-      color: rgba(194, 24, 91, 0.28);
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.75);
-      z-index: 1;
+      color: rgba(164, 15, 84, 0.48);
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.72);
       user-select: none;
       white-space: nowrap;
       animation: namePulse var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite;
@@ -55,7 +54,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 1;
+      z-index: 2;
     }
 
     .phone-container {
@@ -63,7 +62,7 @@
       max-width: 430px;
       min-height: 100dvh;
       position: relative;
-      z-index: 2;
+      z-index: 3;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -92,7 +91,7 @@
       font-size: 1rem;
       font-weight: 600;
       color: #8c2d5c;
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.75);
       padding: 8px 18px;
       border-radius: 999px;
       backdrop-filter: blur(6px);
@@ -205,7 +204,7 @@
       right: 14px;
       z-index: 10;
       border: none;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       color: #c2185b;
       padding: 8px 14px;
       border-radius: 999px;
@@ -445,11 +444,11 @@
 
     @keyframes namePulse {
       0%, 100% {
-        opacity: 0.08;
+        opacity: 0.22;
         transform: translateY(6px) rotate(var(--rot, 0deg)) scale(0.96);
       }
       50% {
-        opacity: var(--peak, 0.45);
+        opacity: var(--peak, 0.85);
         transform: translateY(-6px) rotate(var(--rot, 0deg)) scale(1.04);
       }
     }
@@ -561,7 +560,7 @@
             </div>
             <div class="wish-item">
               <span class="icon">🎁</span>
-              <div><strong>Phiếu đặc quyền:</strong> Chọn 1 buổi hẹn hò &amp; món em thích nhé!</div>
+              <div><strong>Phiếu đặc quyền:</strong> Chọn 1 buổi hẹn hò &amp; món em thích vào ngày 25/12 nhé !</div>
             </div>
           </div>
 
@@ -600,7 +599,7 @@
         const rot = (Math.random() * 24 - 12).toFixed(1) + 'deg';
         const dur = (3.4 + Math.random() * 3.2).toFixed(2) + 's';
         const delay = (-Math.random() * 5).toFixed(2) + 's';
-        const peak = (0.28 + Math.random() * 0.28).toFixed(2);
+        const peak = (0.65 + Math.random() * 0.32).toFixed(2);
 
         el.style.top = `${top}%`;
         el.style.left = `${left}%`;
