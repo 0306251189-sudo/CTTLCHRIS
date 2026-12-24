@@ -276,16 +276,25 @@
     .l7 { top: 146px; left: 58px; background: #ffe066; animation-delay: 0.25s; }
     .l8 { top: 148px; left: 104px; background: #fff; animation-delay: 0.7s; }
 
-    /* Thẻ nội dung lời chúc */
+    /* Thẻ nội dung lời chúc (nhiều trang) */
     .card {
       width: 100%;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(10px);
       border-radius: 24px;
       padding: 22px 20px;
       box-shadow: 0 12px 30px rgba(184, 29, 101, 0.18);
-      border: 2px solid rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(255, 255, 255, 0.95);
       text-align: center;
+    }
+
+    .card-page {
+      display: none;
+      animation: fadePage 0.4s ease;
+    }
+
+    .card-page.active {
+      display: block;
     }
 
     .card-badge {
@@ -299,7 +308,7 @@
       margin-bottom: 10px;
     }
 
-    .card h1 {
+    .card h1, .card h2 {
       font-family: 'Dancing Script', cursive;
       font-size: 2.1rem;
       color: #d81b60;
@@ -319,34 +328,105 @@
       line-height: 1.65;
       color: #6b2146;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .signature {
       font-family: 'Dancing Script', cursive;
       font-size: 1.5rem;
       color: #d81b60;
-      margin-top: 8px;
+      margin-top: 6px;
+      margin-bottom: 10px;
     }
 
-    /* Nút bấm gửi yêu thương */
-    .action-btn {
+    /* Danh sách lời nhắn ở Trang 2 */
+    .wish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+
+    .wish-item {
+      background: #fff0f6;
+      border: 1px solid #ffcce2;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      color: #6b2146;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .wish-item span.icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* Chấm chỉ báo trang */
+    .page-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f8b4d0;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: #e91e63;
+    }
+
+    /* Nhóm nút bấm */
+    .btn-row {
+      display: flex;
+      gap: 10px;
       margin-top: 10px;
+    }
+
+    .action-btn {
       width: 100%;
       border: none;
       background: linear-gradient(135deg, #ff4d94, #ff85b8);
       color: #fff;
       font-family: 'Quicksand', sans-serif;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      padding: 13px 20px;
+      padding: 12px 18px;
       border-radius: 999px;
-      box-shadow: 0 8px 18px rgba(216, 27, 96, 0.3);
+      box-shadow: 0 8px 18px rgba(216, 27, 96, 0.28);
       cursor: pointer;
       transition: transform 0.15s ease;
     }
 
-    .action-btn:active {
+    .secondary-btn {
+      width: 100%;
+      border: 2px solid #ff85b8;
+      background: #fff;
+      color: #d81b60;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .action-btn:active,
+    .secondary-btn:active {
       transform: scale(0.96);
     }
 
@@ -369,6 +449,11 @@
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
+    }
+
+    @keyframes fadePage {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes popIn {
@@ -400,7 +485,7 @@
       <p class="tap-hint">✨ Chạm vào hộp quà để mở nhé ✨</p>
     </section>
 
-    <!-- Màn hình 2: Thiệp chúc mừng -->
+    <!-- Màn hình 2: Thiệp chúc mừng (2 trang) -->
     <section id="card-screen">
       <div class="tree-wrapper">
         <div class="star">★</div>
@@ -419,21 +504,61 @@
       </div>
 
       <article class="card">
-        <div class="card-badge">🎄 25 / 12 • Giáng Sinh An Lành</div>
-        <h1>Chúc Mừng Giáng Sinh</h1>
-        <div class="recipient">Gửi TrLy yêu dấu ❤️</div>
+        <!-- TRANG 1 -->
+        <div class="card-page active" id="page1">
+          <div class="card-badge">🎄 Trang 1/2 • 25/12 Giáng Sinh An Lành</div>
+          <h1>Chúc Mừng Giáng Sinh</h1>
+          <div class="recipient">Gửi TrLy yêu dấu ❤️</div>
 
-        <p class="message">
-          Chúc em một mùa Giáng sinh thật ấm áp, ngọt ngào và luôn rạng rỡ như ngày đầu.
-          Cảm ơn em vì đã xuất hiện và làm cho những ngày bình thường của anh trở nên đặc biệt hơn rất nhiều.
-          Mong rằng mùa đông năm nay và cả những mùa đông sau nữa, mình vẫn luôn nắm tay nhau và đi tiếp trên đường đời em nhé!
-        </p>
+          <p class="message">
+            Chúc em một mùa Giáng sinh thật ấm áp, ngọt ngào và luôn rạng rỡ như những ánh đèn lung linh trên cây thông này.
+            Cảm ơn em vì đã xuất hiện và làm cho những ngày bình thường của anh trở nên đặc biệt hơn rất nhiều.
+            Mong rằng mùa đông năm nay và cả những mùa đông sau nữa, mình vẫn luôn nắm tay nhau đi qua và tiếp tục trên đường đời em nhé!
+          </p>
 
-        <div class="signature">Thương em rất nhiều, ThLong 💕</div>
+          <div class="signature">Thương em rất nhiều, ThLong 💕</div>
 
-        <button class="action-btn" id="loveBtn">
-          💖 Bấm để nhận thêm yêu thương
-        </button>
+          <div class="btn-row">
+            <button class="action-btn" id="nextPageBtn">
+              💌 Đọc tiếp trang 2 →
+            </button>
+          </div>
+        </div>
+
+        <!-- TRANG 2 -->
+        <div class="card-page" id="page2">
+          <div class="card-badge">✨ Trang 2/2 • Điều Ước Mùa Đông</div>
+          <h2>Gửi Em Thêm Một Chút Yêu</h2>
+          <div class="recipient">Dành riêng cho bé Trúc Ly 🎀</div>
+
+          <div class="wish-list">
+            <div class="wish-item">
+              <span class="icon">🌸</span>
+              <div>Luôn bình an, khỏe mạnh và cười thật tươi mỗi ngày — vì nụ cười của em là món quà đẹp nhất.</div>
+            </div>
+            <div class="wish-item">
+              <span class="icon">☕</span>
+              <div>Mỗi khi mệt mỏi hay trời trở lạnh, luôn có anh ở đây lắng nghe, ôm em và đi uống nước cùng em.</div>
+            </div>
+            <div class="wish-item">
+              <span class="icon">🎁</span>
+              <div><strong>Phiếu đặc quyền Giáng sinh:</strong> Được chọn 1 buổi hẹn hò và món ăn em thích nhất (anh bao trọn gói!).</div>
+            </div>
+          </div>
+
+          <div class="signature">Mãi yêu em, Merry Christmas! ❄️💖</div>
+
+          <div class="btn-row">
+            <button class="secondary-btn" id="prevPageBtn">← Trang 1</button>
+            <button class="action-btn" id="loveBtn">💖 Thả tim</button>
+          </div>
+        </div>
+
+        <!-- Chấm chỉ báo trang -->
+        <div class="page-dots">
+          <span class="dot active" id="dot1"></span>
+          <span class="dot" id="dot2"></span>
+        </div>
       </article>
     </section>
   </main>
@@ -453,7 +578,6 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    // Tạo bông tuyết
     for (let i = 0; i < 65; i++) {
       snowflakes.push({
         x: Math.random() * width,
@@ -465,7 +589,6 @@
       });
     }
 
-    // Tạo pháo hoa trái tim
     function burstHearts(x, y, count = 20) {
       const colors = ['#ff4d94', '#ff85b8', '#ff1a75', '#ffd6e7', '#ffffff'];
       for (let i = 0; i < count; i++) {
@@ -503,7 +626,6 @@
     function animate() {
       ctx.clearRect(0, 0, width, height);
 
-      // Vẽ tuyết rơi
       snowflakes.forEach((f) => {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -520,7 +642,6 @@
         if (f.x < 0) f.x = width;
       });
 
-      // Vẽ trái tim bay lên
       for (let i = hearts.length - 1; i >= 0; i--) {
         const h = hearts[i];
         drawHeart(h.x, h.y, h.size, h.color, h.alpha);
@@ -607,11 +728,17 @@
       else startMusic();
     });
 
-    // ====== 3. MỞ HỘP QUÀ & TƯƠNG TÁC ======
+    // ====== 3. MỞ HỘP QUÀ & CHUYỂN TRANG THƯ ======
     const giftBox = document.getElementById('giftBox');
     const giftLid = document.getElementById('giftLid');
     const introScreen = document.getElementById('intro-screen');
     const cardScreen = document.getElementById('card-screen');
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const dot1 = document.getElementById('dot1');
+    const dot2 = document.getElementById('dot2');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const prevPageBtn = document.getElementById('prevPageBtn');
     const loveBtn = document.getElementById('loveBtn');
 
     giftBox.addEventListener('click', () => {
@@ -625,6 +752,22 @@
         cardScreen.style.display = 'flex';
         musicBtn.style.display = 'flex';
       }, 450);
+    });
+
+    nextPageBtn.addEventListener('click', (e) => {
+      page1.classList.remove('active');
+      page2.classList.add('active');
+      dot1.classList.remove('active');
+      dot2.classList.add('active');
+      const rect = e.target.getBoundingClientRect();
+      burstHearts(rect.left + rect.width / 2, rect.top, 18);
+    });
+
+    prevPageBtn.addEventListener('click', () => {
+      page2.classList.remove('active');
+      page1.classList.add('active');
+      dot2.classList.remove('active');
+      dot1.classList.add('active');
     });
 
     loveBtn.addEventListener('click', (e) => {
